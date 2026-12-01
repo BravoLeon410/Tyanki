@@ -8,17 +8,14 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
   body {
     min-height: 100vh;
-    background: #111118;
+    background: radial-gradient(ellipse at top, #1a1526 0%, #0d0a14 60%);
     color: #e8e8f0;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    padding: 20px 16px 110px;
+    padding: 20px 14px 110px;
   }
-  .header {
-    text-align: center;
-    margin-bottom: 24px;
-  }
-  .header h1 {
-    font-size: 1.35rem;
+  header { text-align: center; margin-bottom: 22px; }
+  header h1 {
+    font-size: 1.4rem;
     font-weight: 700;
     letter-spacing: -0.02em;
     background: linear-gradient(135deg, #f0a6ca, #b8a9e8);
@@ -27,175 +24,387 @@
     color: transparent;
     margin-bottom: 4px;
   }
-  .header p {
-    font-size: 0.8rem;
-    color: #6a6a7a;
-  }
+  header p { font-size: 0.78rem; color: #6a6a7a; }
+
   #gallery {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    max-width: 480px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    max-width: 560px;
     margin: 0 auto;
   }
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 50px 20px;
+    color: #4a4a5a;
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+  .empty b { color: #b8a9e8; }
+
   .card {
-    border-radius: 20px;
+    position: relative;
+    border-radius: 14px;
     overflow: hidden;
     background: #1a1a24;
     border: 1px solid #2a2a38;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
-    animation: slideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    aspect-ratio: 3 / 4;
+    animation: pop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .card img {
     width: 100%;
-    display: block;
-    aspect-ratio: 3 / 4;
+    height: 100%;
     object-fit: cover;
+    display: block;
     background: #222230;
   }
-  .card .footer {
-    padding: 12px 16px;
+  .card.broken::after {
+    content: '⚠ не грузится';
+    position: absolute;
+    inset: 0;
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: center;
+    color: #f87171;
     font-size: 0.75rem;
-    color: #7a7a8a;
+    background: #1a1015;
   }
-  .card .footer a {
-    color: #b8a9e8;
-    text-decoration: none;
-    font-weight: 500;
+  .card.broken img { display: none; }
+  .delete-btn {
+    position: absolute;
+    top: 6px; right: 6px;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0,0,0,0.6);
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
-  @keyframes slideUp {
-    from { opacity: 0; transform: translateY(24px) scale(0.97); }
-    to   { opacity: 1; transform: translateY(0) scale(1); }
+  .delete-btn:active { background: rgba(232, 122, 168, 0.8); }
+
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.9); }
+    to   { opacity: 1; transform: scale(1); }
   }
-  .empty-state {
-    text-align: center;
-    padding: 80px 20px;
-    color: #3a3a4a;
-    font-size: 0.9rem;
-  }
-  .btn-wrapper {
+
+  .fab-bar {
     position: fixed;
     bottom: 0; left: 0; right: 0;
-    padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
-    background: linear-gradient(to top, #111118 50%, transparent);
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, #0d0a14 55%, transparent);
     display: flex;
+    gap: 10px;
     justify-content: center;
+    align-items: center;
     pointer-events: none;
   }
-  button {
-    pointer-events: auto;
-    width: 100%;
-    max-width: 400px;
+  .fab-bar button { pointer-events: auto; }
+  .fab-primary {
+    flex: 1;
+    max-width: 340px;
     padding: 16px;
     font-size: 1rem;
     font-weight: 700;
     border: none;
-    border-radius: 18px;
+    border-radius: 16px;
     background: linear-gradient(135deg, #e87aa8, #9b7ee8);
     color: #fff;
     box-shadow: 0 6px 24px rgba(155, 126, 232, 0.35);
-    transition: transform 0.12s, opacity 0.2s;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .fab-primary:active { transform: scale(0.97); }
+  .fab-secondary {
+    width: 54px;
+    height: 54px;
+    font-size: 1.5rem;
+    font-weight: 300;
+    border: 1px solid #3a3a4a;
+    border-radius: 16px;
+    background: #1a1a24;
+    color: #e8e8f0;
     cursor: pointer;
   }
-  button:active { transform: scale(0.97); }
-  button:disabled { opacity: 0.5; pointer-events: none; }
-  #status {
-    text-align: center;
-    font-size: 0.8rem;
-    color: #e87a7a;
-    padding: 12px;
-    min-height: 1em;
+  .fab-secondary:active { background: #252532; }
+
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+    animation: fade 0.2s;
   }
+  .modal.hidden { display: none; }
+  .modal-content {
+    width: 100%;
+    max-width: 400px;
+    background: #1a1a24;
+    border: 1px solid #2a2a38;
+    border-radius: 20px;
+    padding: 24px 20px;
+  }
+  .modal-content h2 {
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+    color: #f0a6ca;
+  }
+  .modal-hint {
+    font-size: 0.78rem;
+    color: #6a6a7a;
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+  #urlInput {
+    width: 100%;
+    padding: 14px;
+    font-size: 0.9rem;
+    border: 1px solid #3a3a4a;
+    border-radius: 12px;
+    background: #0d0d14;
+    color: #e8e8f0;
+    outline: none;
+  }
+  #urlInput:focus { border-color: #9b7ee8; }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .btn-ghost, .btn-primary {
+    flex: 1;
+    padding: 14px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-radius: 12px;
+    cursor: pointer;
+    border: none;
+  }
+  .btn-ghost { background: #252532; color: #aaa; }
+  .btn-primary { background: linear-gradient(135deg, #e87aa8, #9b7ee8); color: #fff; }
+
+  .fullscreen {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 200;
+    cursor: pointer;
+    animation: fade 0.2s;
+  }
+  .fullscreen img {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 12px;
+    object-fit: contain;
+  }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 </style>
 </head>
 <body>
-  <div class="header">
-    <h1>Генератор тянок</h1>
-    <p>Нажми кнопку внизу</p>
+
+<header>
+  <h1>Тянки</h1>
+  <p id="counter">0 картинок</p>
+</header>
+
+<div id="gallery"></div>
+
+<div class="fab-bar">
+  <button id="addBtn" class="fab-secondary" title="Добавить ссылку">+</button>
+  <button id="randomBtn" class="fab-primary">Случайная ✨</button>
+</div>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-content">
+    <h2>Добавить тянку</h2>
+    <p class="modal-hint">
+      Вставь прямую ссылку на картинку (jpg, png, webp, gif).<br>
+      <b>Как найти:</b> открой картинку в Chrome → долгое нажатие → «Открыть в новой вкладке» → скопируй адрес из строки браузера.
+    </p>
+    <input type="url" id="urlInput" placeholder="https://..." autocomplete="off">
+    <div class="modal-actions">
+      <button id="cancelBtn" class="btn-ghost">Отмена</button>
+      <button id="saveBtn" class="btn-primary">Добавить</button>
+    </div>
   </div>
-  <div id="gallery">
-    <div class="empty-state">Пока пусто. Нажми кнопку ↓</div>
-  </div>
-  <div id="status"></div>
-  <div class="btn-wrapper">
-    <button id="btn">Тянуть тянку ✨</button>
-  </div>
+</div>
 
 <script>
   // ===== НАСТРОЙКИ =====
-  // NekosBest — стабильный API с CORS, работает с GitHub Pages
-  const API_URL = 'https://nekos.best/api/v2/waifu';
-  const MAX_CARDS = 12; // сколько картинок хранить
+  // Сюда можно вписать стартовые URL картинок прямо в коде (необязательно)
+  const SEED_URLS = [
+    // 'https://raw.githubusercontent.com/.../pic1.jpg',
+    // 'https://raw.githubusercontent.com/.../pic2.jpg',
+  ];
+
+  // Если рядом с index.html лежит images.json — оттуда тоже подтянутся URL.
+  // Это и есть "идея 3": список картинок на GitHub.
   // =====================
 
-  const btn = document.getElementById('btn');
-  const gallery = document.getElementById('gallery');
-  const status = document.getElementById('status');
+  const STORAGE_KEY = 'tyanki_urls_v1';
+  let urls = [];
+  let userUrls = new Set();
 
-  async function fetchImage() {
-    const res = await fetch(API_URL, {
-      headers: { 'User-Agent': 'TyankiApp/1.0' }
-    });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    // NekosBest возвращает { results: [ { url, artist_name, source_url, ... } ] }
-    if (!data.results || !data.results.length) throw new Error('Пусто');
-    return data.results[0];
-  }
+  async function init() {
+    urls = [...SEED_URLS];
 
-  function addCard(item) {
-    const empty = gallery.querySelector('.empty-state');
-    if (empty) empty.remove();
-
-    const card = document.createElement('div');
-    card.className = 'card';
-
-    const img = document.createElement('img');
-    img.src = item.url;
-    img.alt = 'waifu';
-    img.loading = 'lazy';
-    img.referrerPolicy = 'no-referrer';
-
-    const footer = document.createElement('div');
-    footer.className = 'footer';
-    
-    const artist = document.createElement('span');
-    artist.textContent = item.artist_name ? 'by ' + item.artist_name : 'nekos.best';
-    
-    footer.appendChild(artist);
-
-    if (item.source_url) {
-      const link = document.createElement('a');
-      link.href = item.source_url;
-      link.target = '_blank';
-      link.rel = 'noopener';
-      link.textContent = 'источник ↗';
-      footer.appendChild(link);
-    }
-
-    card.append(img, footer);
-    gallery.prepend(card);
-
-    while (gallery.children.length > MAX_CARDS) {
-      gallery.lastElementChild.remove();
-    }
-  }
-
-  btn.addEventListener('click', async () => {
-    btn.disabled = true;
-    status.textContent = '';
+    // 1. images.json с того же домена (GitHub Pages) — без CORS
     try {
-      const item = await fetchImage();
-      addCard(item);
-    } catch (e) {
-      status.textContent = 'Ошибка: ' + e.message + '. Попробуй ещё раз или проверь, что сайт открыт по https://.';
-    } finally {
-      btn.disabled = false;
+      const res = await fetch('images.json', { cache: 'no-cache' });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) urls.push(...data.filter(u => typeof u === 'string'));
+      }
+    } catch (e) { /* файла нет — не страшно */ }
+
+    // 2. сохранённые пользователем
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      if (Array.isArray(saved)) {
+        saved.forEach(u => { urls.push(u); userUrls.add(u); });
+      }
+    } catch (e) {}
+
+    // дедупликация
+    urls = [...new Set(urls)];
+    render();
+  }
+
+  function saveUserUrls() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([...userUrls]));
+  }
+
+  function render() {
+    const gallery = document.getElementById('gallery');
+    const counter = document.getElementById('counter');
+    counter.textContent = urls.length + ' ' + plural(urls.length, 'картинка', 'картинки', 'картинок');
+
+    if (urls.length === 0) {
+      gallery.innerHTML = `
+        <div class="empty">
+          Пока пусто.<br><br>
+          Нажми <b>«+»</b> внизу и вставь ссылку на картинку,<br>
+          или создай файл <b>images.json</b> рядом с index.html<br>
+          с массивом ссылок: <code>["url1", "url2"]</code>
+        </div>`;
+      return;
     }
+
+    gallery.innerHTML = '';
+    urls.forEach(url => {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const img = document.createElement('img');
+      img.src = url;
+      img.loading = 'lazy';
+      img.referrerPolicy = 'no-referrer';
+      img.onerror = () => card.classList.add('broken');
+      img.onclick = () => showFullscreen(url);
+
+      const del = document.createElement('button');
+      del.className = 'delete-btn';
+      del.textContent = '✕';
+      del.onclick = (e) => { e.stopPropagation(); removeUrl(url); };
+
+      card.append(img, del);
+      gallery.appendChild(card);
+    });
+  }
+
+  function plural(n, one, few, many) {
+    const m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
+    return many;
+  }
+
+  function removeUrl(url) {
+    if (!confirm('Удалить эту картинку?')) return;
+    urls = urls.filter(u => u !== url);
+    userUrls.delete(url);
+    saveUserUrls();
+    render();
+  }
+
+  function addUrl(rawUrl) {
+    const url = rawUrl.trim();
+    if (!url) return false;
+    if (!/^https?:\/\//i.test(url)) {
+      alert('Ссылка должна начинаться с http:// или https://');
+      return false;
+    }
+    if (urls.includes(url)) {
+      alert('Такая картинка уже есть');
+      return false;
+    }
+    urls.push(url);
+    userUrls.add(url);
+    saveUserUrls();
+    render();
+    return true;
+  }
+
+  function showFullscreen(url) {
+    const overlay = document.createElement('div');
+    overlay.className = 'fullscreen';
+    const img = document.createElement('img');
+    img.src = url;
+    img.referrerPolicy = 'no-referrer';
+    overlay.appendChild(img);
+    overlay.onclick = () => overlay.remove();
+    document.body.appendChild(overlay);
+  }
+
+  // кнопка "Случайная"
+  document.getElementById('randomBtn').onclick = () => {
+    if (urls.length === 0) {
+      document.getElementById('modal').classList.remove('hidden');
+      return;
+    }
+    showFullscreen(urls[Math.floor(Math.random() * urls.length)]);
+  };
+
+  // модалка
+  const modal = document.getElementById('modal');
+  const urlInput = document.getElementById('urlInput');
+
+  document.getElementById('addBtn').onclick = () => {
+    modal.classList.remove('hidden');
+    setTimeout(() => urlInput.focus(), 50);
+  };
+  document.getElementById('cancelBtn').onclick = () => {
+    modal.classList.add('hidden');
+    urlInput.value = '';
+  };
+  document.getElementById('saveBtn').onclick = () => {
+    if (addUrl(urlInput.value)) {
+      urlInput.value = '';
+      modal.classList.add('hidden');
+    }
+  };
+  urlInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('saveBtn').click();
   });
+  modal.addEventListener('click', e => {
+    if (e.target === modal) document.getElementById('cancelBtn').click();
+  });
+
+  init();
 </script>
 </body>
 </html>
