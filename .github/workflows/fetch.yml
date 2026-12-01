@@ -14,23 +14,36 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Скачать 20 новых картинок
+      - name: Скачать картинки на GitHub
         run: |
-          set -e
-          curl -s "https://nekos.best/api/v2/waifu?amount=20" \
-            | jq -r '.results[].url' > /tmp/new.txt
-
+          mkdir -p images
+          # Получаем 20 новых ссылок
+          curl -s "https://nekos.best/api/v2/waifu?amount=20" > /tmp/data.json
+          
+          # Скачиваем каждую картинку в папку images
+          jq -r '.results[].url' /tmp/data.json | while read url; do
+            if [ "$url" != "null" ] && [ ! -z "$url" ]; then
+              filename=$(basename "$url")
+              curl -s -o "images/$filename" "$url"
+              echo "./images/$filename" >> /tmp/new_paths.txt
+            fi
+          done
+          
+          # Добавляем старые пути из images.json
           if [ -f images.json ]; then
-            jq -r '.[]' images.json >> /tmp/new.txt
+            jq -r '.[]' images.json >> /tmp/new_paths.txt
           fi
-
-          sort -u /tmp/new.txt | tail -200 \
-            | jq -R -s 'split("\n") | map(select(length > 0))' > images.json
+          
+          # Оставляем только уникальные и обрезаем до 200 штук
+          sort -u /tmp/new_paths.txt | grep -v '^$' | tail -200 > /tmp/final_paths.txt
+          
+          # Записываем результат обратно в json
+          jq -R -s 'split("\n") | map(select(length > 0))' /tmp/final_paths.txt > images.json
 
       - name: Закоммитить
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add images.json
-          git diff --staged --quiet || git commit -m "auto: update images.json"
+          git add images.json images/
+          git diff --staged --quiet || git commit -m "auto: update images"
           git push
