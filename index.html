@@ -3,412 +3,219 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Тянки</title>
+<title>Гача Тянок</title>
 <style>
+  :root {
+    --bg: #0d0a14;
+    --card-bg: #1a1526;
+    --primary: #a78bfa;
+    --accent: #f472b6;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --border: #2e2842;
+  }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
   body {
     min-height: 100vh;
-    background: radial-gradient(ellipse at top, #1a1526 0%, #0d0a14 60%);
-    color: #e8e8f0;
+    background: radial-gradient(circle at top right, #1a1526, var(--bg));
+    color: var(--text);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    padding: 20px 14px 150px; /* Увеличен нижний отступ, чтобы кнопки не перекрывали чат */
+    padding: 20px 16px 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
   }
-  header { text-align: center; margin-bottom: 22px; }
-  header h1 {
-    font-size: 1.4rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    background: linear-gradient(135deg, #f0a6ca, #b8a9e8);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    margin-bottom: 4px;
-  }
-  header p { font-size: 0.78rem; color: #6a6a7a; }
-
-  #gallery {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    max-width: 560px;
-    margin: 0 auto;
-  }
-  .empty {
-    grid-column: 1 / -1;
-    text-align: center;
-    padding: 50px 20px;
-    color: #4a4a5a;
-    font-size: 0.85rem;
-    line-height: 1.6;
-  }
-  .empty b { color: #b8a9e8; }
-
-  .card {
-    position: relative;
-    border-radius: 14px;
-    overflow: hidden;
-    background: #1a1a24;
-    border: 1px solid #2a2a38;
-    aspect-ratio: 3 / 4;
-    animation: pop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .card img {
+  .container {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    background: #222230;
-  }
-  .card.broken::after {
-    content: '⚠ не грузится';
-    position: absolute;
-    inset: 0;
+    max-width: 500px;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    color: #f87171;
-    font-size: 0.75rem;
-    background: #1a1015;
   }
-  .card.broken img { display: none; }
-  .delete-btn {
-    position: absolute;
-    top: 6px; right: 6px;
-    width: 28px; height: 28px;
-    border-radius: 50%;
-    border: none;
-    background: rgba(0,0,0,0.6);
-    color: #fff;
-    font-size: 14px;
-    cursor: pointer;
-    backdrop-filter: blur(4px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .delete-btn:active { background: rgba(232, 122, 168, 0.8); }
-
-  @keyframes pop {
-    from { opacity: 0; transform: scale(0.9); }
-    to   { opacity: 1; transform: scale(1); }
-  }
-
-  .fab-bar {
-    position: fixed;
-    bottom: 0; left: 0; right: 0;
-    padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
-    background: linear-gradient(to top, #0d0a14 55%, transparent);
+  
+  /* Табы */
+  .tabs {
     display: flex;
     gap: 10px;
-    justify-content: center;
-    align-items: center;
-    pointer-events: none;
-    z-index: 50;
+    margin-bottom: 20px;
+    background: rgba(255,255,255,0.05);
+    padding: 6px;
+    border-radius: 16px;
+    width: 100%;
   }
-  .fab-bar button { pointer-events: auto; }
-  .fab-primary {
+  .tab-btn {
     flex: 1;
-    max-width: 340px;
-    padding: 16px;
-    font-size: 1rem;
-    font-weight: 700;
+    padding: 10px;
     border: none;
-    border-radius: 16px;
-    background: linear-gradient(135deg, #e87aa8, #9b7ee8);
-    color: #fff;
-    box-shadow: 0 6px 24px rgba(155, 126, 232, 0.35);
-    cursor: pointer;
-    transition: transform 0.1s;
-  }
-  .fab-primary:active { transform: scale(0.97); }
-  .fab-secondary {
-    width: 54px;
-    height: 54px;
-    font-size: 1.5rem;
-    font-weight: 300;
-    border: 1px solid #3a3a4a;
-    border-radius: 16px;
-    background: #1a1a24;
-    color: #e8e8f0;
-    cursor: pointer;
-  }
-  .fab-secondary:active { background: #252532; }
-
-  .modal {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.7);
-    backdrop-filter: blur(6px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    z-index: 100;
-    animation: fade 0.2s;
-  }
-  .modal.hidden { display: none; }
-  .modal-content {
-    width: 100%;
-    max-width: 400px;
-    background: #1a1a24;
-    border: 1px solid #2a2a38;
-    border-radius: 20px;
-    padding: 24px 20px;
-  }
-  .modal-content h2 {
-    font-size: 1.1rem;
-    margin-bottom: 8px;
-    color: #f0a6ca;
-  }
-  .modal-hint {
-    font-size: 0.78rem;
-    color: #6a6a7a;
-    margin-bottom: 14px;
-    line-height: 1.5;
-  }
-  #urlInput {
-    width: 100%;
-    padding: 14px;
-    font-size: 0.9rem;
-    border: 1px solid #3a3a4a;
-    border-radius: 12px;
-    background: #0d0d14;
-    color: #e8e8f0;
-    outline: none;
-  }
-  #urlInput:focus { border-color: #9b7ee8; }
-  .modal-actions {
-    display: flex;
-    gap: 8px;
-    margin-top: 16px;
-  }
-  .btn-ghost, .btn-primary {
-    flex: 1;
-    padding: 14px;
-    font-size: 0.95rem;
+    background: transparent;
+    color: var(--text-muted);
     font-weight: 600;
     border-radius: 12px;
     cursor: pointer;
-    border: none;
+    transition: all 0.2s;
   }
-  .btn-ghost { background: #252532; color: #aaa; }
-  .btn-primary { background: linear-gradient(135deg, #e87aa8, #9b7ee8); color: #fff; }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(167, 139, 250, 0.3);
+  }
 
-  .fullscreen {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.92);
+  /* Контейнер для карточки */
+  .card-container {
+    width: 100%;
+    position: relative;
+    border-radius: 24px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    overflow: hidden;
+    aspect-ratio: 3 / 4;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px;
-    z-index: 200;
-    cursor: pointer;
-    animation: fade 0.2s;
+    margin-bottom: 20px;
+    transition: box-shadow 0.3s;
   }
-  .fullscreen img {
-    max-width: 100%;
-    max-height: 100%;
-    border-radius: 12px;
-    object-fit: contain;
+  
+  /* Свечение при генерации */
+  .card-container.glow {
+    box-shadow: 0 0 40px rgba(167, 139, 250, 0.4);
   }
-  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
-  /* Стили для блока чата */
-  .chat-container {
+  /* Картинка */
+  #mainImage {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+    animation: popIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* Лоадер */
+  .loader {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    color: var(--primary);
+  }
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(167, 139, 250, 0.2);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Кнопки действий (скрыты, пока нет картинки) */
+  .action-bar {
+    display: none;
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 20px;
+    justify-content: center;
+  }
+  .action-bar.visible {
+    display: flex;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  
+  .icon-btn {
+    width: 50px;
+    height: 50px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.05);
+    color: var(--text);
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .icon-btn:active { transform: scale(0.9); }
+  .icon-btn.liked { background: rgba(244, 114, 182, 0.2); color: var(--accent); border-color: var(--accent); }
+
+  /* Главная кнопка */
+  .main-btn {
+    width: 100%;
+    padding: 18px;
+    border-radius: 20px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent), var(--primary));
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(244, 114, 182, 0.3);
+    transition: transform 0.1s;
+  }
+  .main-btn:active { transform: scale(0.97); }
+
+  /* Тост */
+  #toast {
+    position: fixed;
+    bottom: 20px; left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #10b981; color: #fff;
+    padding: 12px 24px; border-radius: 20px;
+    font-weight: 600; font-size: 0.9rem;
+    opacity: 0; transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 1000; pointer-events: none;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  #toast.error { background: #ef4444; }
+
+  /* Чат Giscus */
+  .giscus-container {
+    width: 100%;
+    max-width: 560px;
     margin-top: 40px;
     padding-top: 20px;
-    border-top: 1px solid #2a2a38;
-    max-width: 560px;
-    margin-left: auto;
-    margin-right: auto;
-    padding-bottom: 20px;
-  }
-  .chat-container h2 {
-    text-align: center;
-    margin-bottom: 20px;
-    color: #f0a6ca;
-    font-size: 1.2rem;
+    border-top: 1px solid var(--border);
   }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>Тянки</h1>
-  <p id="counter">0 картинок</p>
-</header>
-
-<div id="gallery"></div>
-
-<div class="fab-bar">
-  <button id="addBtn" class="fab-secondary" title="Добавить ссылку">+</button>
-  <button id="randomBtn" class="fab-primary">Случайная ✨</button>
-</div>
-
-<div id="modal" class="modal hidden">
-  <div class="modal-content">
-    <h2>Добавить тянку</h2>
-    <p class="modal-hint">
-      Вставь прямую ссылку на картинку (jpg, png, webp, gif).<br>
-      <b>Как найти:</b> открой картинку в Chrome → долгое нажатие → «Открыть в новой вкладке» → скопируй адрес из строки браузера.
-    </p>
-    <input type="url" id="urlInput" placeholder="https://..." autocomplete="off">
-    <div class="modal-actions">
-      <button id="cancelBtn" class="btn-ghost">Отмена</button>
-      <button id="saveBtn" class="btn-primary">Добавить</button>
-    </div>
+<div class="container">
+  <!-- Табы -->
+  <div class="tabs">
+    <button class="tab-btn active" id="tabRandom">🎲 Случайная</button>
+    <button class="tab-btn" id="tabFav">❤️ Избранное</button>
   </div>
+
+  <!-- Карточка -->
+  <div class="card-container" id="cardContainer">
+    <div class="loader" id="loader">
+      <div class="spinner"></div>
+      <span>Ищу рабочую тянку...</span>
+    </div>
+    <img id="mainImage" src="" alt="Waifu" referrerpolicy="no-referrer">
+  </div>
+
+  <!-- Кнопки действий -->
+  <div class="action-bar" id="actionBar">
+    <button class="icon-btn" id="btnFav" title="В избранное">🤍</button>
+    <button class="icon-btn" id="btnDownload" title="Скачать">⬇️</button>
+    <button class="icon-btn" id="btnShare" title="Поделиться">📤</button>
+  </div>
+
+  <!-- Главная кнопка -->
+  <button class="main-btn" id="btnNext">Тянуть тянку ✨</button>
 </div>
 
-<script>
-  const SEED_URLS = [];
-  const STORAGE_KEY = 'tyanki_urls_v1';
-  let urls = [];
-  let userUrls = new Set();
-
-  async function init() {
-    urls = [...SEED_URLS];
-    try {
-      const res = await fetch('images.json', { cache: 'no-cache' });
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data)) urls.push(...data.filter(u => typeof u === 'string'));
-      }
-    } catch (e) { }
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      if (Array.isArray(saved)) {
-        saved.forEach(u => { urls.push(u); userUrls.add(u); });
-      }
-    } catch (e) {}
-    urls = [...new Set(urls)];
-    render();
-  }
-
-  function saveUserUrls() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...userUrls]));
-  }
-
-  function render() {
-    const gallery = document.getElementById('gallery');
-    const counter = document.getElementById('counter');
-    counter.textContent = urls.length + ' ' + plural(urls.length, 'картинка', 'картинки', 'картинок');
-
-    if (urls.length === 0) {
-      gallery.innerHTML = `
-        <div class="empty">
-          Пока пусто.<br><br>
-          Нажми <b>«+»</b> внизу и вставь ссылку на картинку,<br>
-          или создай файл <b>images.json</b> рядом с index.html<br>
-          с массивом ссылок: <code>["url1", "url2"]</code>
-        </div>`;
-      return;
-    }
-
-    gallery.innerHTML = '';
-    urls.forEach(url => {
-      const card = document.createElement('div');
-      card.className = 'card';
-
-      const img = document.createElement('img');
-      img.src = url;
-      img.loading = 'lazy';
-      img.referrerPolicy = 'no-referrer';
-      img.onerror = () => card.classList.add('broken');
-      img.onclick = () => showFullscreen(url);
-
-      const del = document.createElement('button');
-      del.className = 'delete-btn';
-      del.textContent = '✕';
-      del.onclick = (e) => { e.stopPropagation(); removeUrl(url); };
-
-      card.append(img, del);
-      gallery.appendChild(card);
-    });
-  }
-
-  function plural(n, one, few, many) {
-    const m10 = n % 10, m100 = n % 100;
-    if (m10 === 1 && m100 !== 11) return one;
-    if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
-    return many;
-  }
-
-  function removeUrl(url) {
-    if (!confirm('Удалить эту картинку?')) return;
-    urls = urls.filter(u => u !== url);
-    userUrls.delete(url);
-    saveUserUrls();
-    render();
-  }
-
-  function addUrl(rawUrl) {
-    const url = rawUrl.trim();
-    if (!url) return false;
-    if (!/^https?:\/\//i.test(url)) {
-      alert('Ссылка должна начинаться с http:// или https://');
-      return false;
-    }
-    if (urls.includes(url)) {
-      alert('Такая картинка уже есть');
-      return false;
-    }
-    urls.push(url);
-    userUrls.add(url);
-    saveUserUrls();
-    render();
-    return true;
-  }
-
-  function showFullscreen(url) {
-    const overlay = document.createElement('div');
-    overlay.className = 'fullscreen';
-    const img = document.createElement('img');
-    img.src = url;
-    img.referrerPolicy = 'no-referrer';
-    overlay.appendChild(img);
-    overlay.onclick = () => overlay.remove();
-    document.body.appendChild(overlay);
-  }
-
-  document.getElementById('randomBtn').onclick = () => {
-    if (urls.length === 0) {
-      document.getElementById('modal').classList.remove('hidden');
-      return;
-    }
-    showFullscreen(urls[Math.floor(Math.random() * urls.length)]);
-  };
-
-  const modal = document.getElementById('modal');
-  const urlInput = document.getElementById('urlInput');
-
-  document.getElementById('addBtn').onclick = () => {
-    modal.classList.remove('hidden');
-    setTimeout(() => urlInput.focus(), 50);
-  };
-  document.getElementById('cancelBtn').onclick = () => {
-    modal.classList.add('hidden');
-    urlInput.value = '';
-  };
-  document.getElementById('saveBtn').onclick = () => {
-    if (addUrl(urlInput.value)) {
-      urlInput.value = '';
-      modal.classList.add('hidden');
-    }
-  };
-  urlInput.addEventListener('keydown', e => {
-    if (e.key === 'Enter') document.getElementById('saveBtn').click();
-  });
-  modal.addEventListener('click', e => {
-    if (e.target === modal) document.getElementById('cancelBtn').click();
-  });
-
-  init();
-</script>
-
-<div class="chat-container">
-  <h2>Общий чат</h2>
+<!-- Чат (без заголовка) -->
+<div class="giscus-container">
   <script src="https://giscus.app/client.js"
           data-repo="BravoLeon410/Tyanki"
           data-repo-id="R_kgDOWCWCGA"
@@ -426,5 +233,231 @@
   </script>
 </div>
 
+<div id="toast">Скопировано!</div>
+
+<script>
+  // --- СОСТОЯНИЕ ---
+  let allImages = [];
+  let remainingImages = [];
+  let favorites = [];
+  let currentImage = null;
+  let currentTab = 'random'; // 'random' или 'fav'
+  let isFetching = false;
+
+  // --- ЭЛЕМЕНТЫ ---
+  const imgEl = document.getElementById('mainImage');
+  const loaderEl = document.getElementById('loader');
+  const actionBar = document.getElementById('actionBar');
+  const btnNext = document.getElementById('btnNext');
+  const btnFav = document.getElementById('btnFav');
+  const btnDownload = document.getElementById('btnDownload');
+  const btnShare = document.getElementById('btnShare');
+  const cardContainer = document.getElementById('cardContainer');
+  const toast = document.getElementById('toast');
+  
+  const tabRandom = document.getElementById('tabRandom');
+  const tabFav = document.getElementById('tabFav');
+
+  // --- ИНИЦИАЛИЗАЦИЯ ---
+  async function init() {
+    loadFavorites();
+    try {
+      const res = await fetch('images.json?t=' + Date.now());
+      if (res.ok) {
+        allImages = await res.json();
+        shuffleRemaining();
+      }
+    } catch (e) {
+      console.error('Не удалось загрузить images.json', e);
+    }
+  }
+
+  // Перемешиваем и сбрасываем просмотренные
+  function shuffleRemaining() {
+    // Сортируем случайным образом
+    remainingImages = [...allImages].sort(() => Math.random() - 0.5);
+  }
+
+  // --- ЛОГИКА ГЕНЕРАЦИИ (УМНЫЙ РАНДОМ) ---
+  async function getNextImage() {
+    if (isFetching) return;
+    isFetching = true;
+    
+    // Сброс UI
+    imgEl.style.display = 'none';
+    actionBar.classList.remove('visible');
+    loaderEl.style.display = 'flex';
+    btnNext.textContent = 'Ищу...';
+    
+    // Вибро-отклик
+    if (navigator.vibrate) navigator.vibrate(30);
+
+    if (currentTab === 'fav') {
+      showRandomFavorite();
+      return;
+    }
+
+    // Если картинки закончились, начинаем заново
+    if (remainingImages.length === 0) {
+      shuffleRemaining();
+      if (remainingImages.length === 0) {
+        showToast('Картинок нет. Запусти GitHub Action!', true);
+        resetUI();
+        return;
+      }
+    }
+
+    // Берем следующую из списка
+    const url = remainingImages.pop();
+    
+    // Проверяем, загрузится ли она
+    const tester = new Image();
+    tester.referrerPolicy = 'no-referrer';
+    
+    tester.onload = () => {
+      // Успех! Показываем
+      currentImage = url;
+      displayImage(url);
+    };
+    
+    tester.onerror = () => {
+      // Ошибка! Сразу пробуем следующую
+      console.log('Битая ссылка, пропускаем:', url);
+      getNextImage();
+    };
+    
+    tester.src = url;
+  }
+
+  function displayImage(url) {
+    imgEl.src = url;
+    imgEl.style.display = 'block';
+    loaderEl.style.display = 'none';
+    actionBar.classList.add('visible');
+    btnNext.textContent = 'Следующая 🌀';
+    
+    // Проверяем, в избранном ли она
+    updateFavButton();
+    
+    // Вспышка
+    cardContainer.classList.add('glow');
+    setTimeout(() => cardContainer.classList.remove('glow'), 500);
+    
+    // Меняем фон вокруг
+    document.body.style.background = `radial-gradient(circle at top right, ${getRandomColor()}, var(--bg))`;
+
+    isFetching = false;
+  }
+
+  function resetUI() {
+    loaderEl.style.display = 'none';
+    imgEl.style.display = 'none';
+    actionBar.classList.remove('visible');
+    btnNext.textContent = 'Тянуть тянку ✨';
+    isFetching = false;
+  }
+
+  // --- ИЗБРАННОЕ ---
+  function loadFavorites() {
+    try {
+      favorites = JSON.parse(localStorage.getItem('tyanki_favs') || '[]');
+    } catch(e) { favorites = []; }
+  }
+
+  function updateFavButton() {
+    if (favorites.includes(currentImage)) {
+      btnFav.textContent = '❤️';
+      btnFav.classList.add('liked');
+    } else {
+      btnFav.textContent = '🤍';
+      btnFav.classList.remove('liked');
+    }
+  }
+
+  btnFav.onclick = () => {
+    if (!currentImage) return;
+    if (favorites.includes(currentImage)) {
+      favorites = favorites.filter(u => u !== currentImage);
+      showToast('Удалено из избранного');
+    } else {
+      favorites.push(currentImage);
+      showToast('Добавлено в избранное ❤️');
+      if (navigator.vibrate) navigator.vibrate([50, 50, 50]);
+    }
+    localStorage.setItem('tyanki_favs', JSON.stringify(favorites));
+    updateFavButton();
+  };
+
+  function showRandomFavorite() {
+    if (favorites.length === 0) {
+      showToast('В избранном пока пусто', true);
+      resetUI();
+      return;
+    }
+    const url = favorites[Math.floor(Math.random() * favorites.length)];
+    currentImage = url;
+    displayImage(url);
+  }
+
+  // --- СКАЧИВАНИЕ И ШАРИНГ ---
+  btnDownload.onclick = () => {
+    if (!currentImage) return;
+    const a = document.createElement('a');
+    a.href = currentImage;
+    a.download = 'tyanka_' + Date.now() + '.jpg';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast('Скачивание начато...');
+  };
+
+  btnShare.onclick = async () => {
+    if (!currentImage) return;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Смотри какую тянку нашел!',
+          url: currentImage
+        });
+      } catch (err) {}
+    } else {
+      navigator.clipboard.writeText(currentImage);
+      showToast('Ссылка скопирована!');
+    }
+  };
+
+  // --- ТАБЫ ---
+  tabRandom.onclick = () => {
+    tabRandom.classList.add('active');
+    tabFav.classList.remove('active');
+    currentTab = 'random';
+    btnNext.textContent = 'Тянуть тянку ✨';
+    resetUI();
+  };
+
+  tabFav.onclick = () => {
+    tabFav.classList.add('active');
+    tabRandom.classList.remove('active');
+    currentTab = 'fav';
+    btnNext.textContent = 'Показать избранное ❤️';
+    resetUI();
+  };
+
+  btnNext.onclick = getNextImage;
+
+  // --- ВСПОМОГАТЕЛЬНЫЕ ---
+  function showToast(msg, isError = false) {
+    toast.textContent = msg;
+    toast.className = 'show' + (isError ? ' error' : '');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  function getRandomColor() {
+    const colors = ['#2a1a4a', '#1a2e35', '#3a1a2e', '#1a1a3a', '#2e1a1a'];
+    return colors[Math.floor(Math.random() * colors.length)];
+  }
+
+  init();
+</script>
 </body>
-</html>
+</html> 
