@@ -14,19 +14,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Скачать картинки на GitHub
+      - name: Скачать 100 новых картинок
         run: |
           mkdir -p images
-          # Получаем 20 новых ссылок
-          curl -s "https://nekos.best/api/v2/waifu?amount=20" > /tmp/data.json
+          rm -f /tmp/new_paths.txt
           
-          # Скачиваем каждую картинку в папку images
-          jq -r '.results[].url' /tmp/data.json | while read url; do
-            if [ "$url" != "null" ] && [ ! -z "$url" ]; then
-              filename=$(basename "$url")
-              curl -s -o "images/$filename" "$url"
-              echo "./images/$filename" >> /tmp/new_paths.txt
-            fi
+          # Делаем 5 запросов по 20 картинок (итого 100)
+          for i in {1..5}; do
+            curl -s "https://nekos.best/api/v2/waifu?amount=20" > /tmp/data.json
+            jq -r '.results[].url' /tmp/data.json | while read url; do
+              if [ "$url" != "null" ] && [ ! -z "$url" ]; then
+                filename=$(basename "$url")
+                # Скачиваем картинку в папку images
+                curl -s -o "images/$filename" "$url"
+                echo "./images/$filename" >> /tmp/new_paths.txt
+              fi
+            done
+            sleep 1 # пауза, чтобы API не забанило
           done
           
           # Добавляем старые пути из images.json
@@ -34,10 +38,9 @@ jobs:
             jq -r '.[]' images.json >> /tmp/new_paths.txt
           fi
           
-          # Оставляем только уникальные и обрезаем до 200 штук
-          sort -u /tmp/new_paths.txt | grep -v '^$' | tail -200 > /tmp/final_paths.txt
+          # Оставляем только уникальные и обрезаем до 500 штук (чтобы не разрасталось бесконечно)
+          sort -u /tmp/new_paths.txt | grep -v '^$' | tail -500 > /tmp/final_paths.txt
           
-          # Записываем результат обратно в json
           jq -R -s 'split("\n") | map(select(length > 0))' /tmp/final_paths.txt > images.json
 
       - name: Закоммитить
@@ -45,5 +48,5 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add images.json images/
-          git diff --staged --quiet || git commit -m "auto: update images"
+          git diff --staged --quiet || git commit -m "auto: update 100 images"
           git push
